@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dailyflow — Finance & Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1>Dailyflow</h1>
+      <span>Finance &amp; Journal</span>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Menu</div>
+      <div class="nav-item active" onclick="goTo('dashboard')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="goTo('expenses')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Expenses
+      </div>
+      <div class="nav-item" onclick="goTo('journal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        Journal
+      </div>
+      <div class="nav-item" onclick="goTo('budget')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        Budget
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="dark-btn" onclick="toggleDark()" id="darkBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <span id="darkLbl">Dark mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page show" id="pg-dashboard">
+      <div class="ph">
+        <h2 id="d-greeting">Good morning</h2>
+        <p id="d-date"></p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-lbl">Today's spending</div><div class="stat-val red" id="d-today">₹0</div><div class="stat-sub" id="d-today-c">0 transactions</div></div>
+        <div class="stat"><div class="stat-lbl">This month</div><div class="stat-val" id="d-month">₹0</div><div class="stat-sub" id="d-month-c">0 transactions</div></div>
+        <div class="stat"><div class="stat-lbl">Journal entries</div><div class="stat-val" id="d-journals">0</div><div class="stat-sub" id="d-jlast">No entries yet</div></div>
+        <div class="stat"><div class="stat-lbl">Top category</div><div class="stat-val" id="d-topcat">—</div><div class="stat-sub" id="d-topcat-a">No data yet</div></div>
+      </div>
+      <div class="cards-row">
+        <div class="card">
+          <div class="card-hd">Recent transactions <a onclick="goTo('expenses')">View all →</a></div>
+          <div class="exp-list" id="d-recent-exp"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">Latest journal entries <a onclick="goTo('journal')">View all →</a></div>
+          <div class="jl-list" id="d-recent-jl"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EXPENSES ── -->
+    <div class="page" id="pg-expenses">
+      <div class="ph-row">
+        <div class="ph"><h2>Expenses</h2><p id="e-summary">₹0 spent this month</p></div>
+        <button class="btn btn-p" onclick="openModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add expense
+        </button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="tab-list" onclick="switchTab('list')">List</button>
+        <button class="tab" id="tab-charts" onclick="switchTab('charts')">Charts</button>
+      </div>
+      <!-- List -->
+      <div id="exp-list-panel">
+        <div class="sw">
+          <span class="sw-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          <input type="text" id="e-search" placeholder="Search expenses…" oninput="renderExpList()">
+        </div>
+        <div class="filters" id="e-filters"></div>
+        <div class="full-card"><div class="exp-list" id="e-list"></div></div>
+      </div>
+      <!-- Charts -->
+      <div id="exp-charts-panel" style="display:none">
+        <div class="cards-row">
+          <div class="card">
+            <div class="card-hd">Category breakdown (this month)</div>
+            <div id="e-cat-chart"></div>
+          </div>
+          <div class="card">
+            <div class="card-hd">Daily spending — last 7 days</div>
+            <div class="bar-chart" id="e-bar-chart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── JOURNAL ── -->
+    <div class="page" id="pg-journal">
+      <div class="ph-row">
+        <div class="ph"><h2>Journal</h2><p id="j-count">0 entries</p></div>
+        <button class="btn btn-p" onclick="newEntry()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New entry
+        </button>
+      </div>
+      <div class="jl-layout">
+        <div>
+          <div class="sw" style="margin-bottom:.75rem">
+            <span class="sw-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input type="text" id="j-search" placeholder="Search entries…" oninput="renderJList()">
+          </div>
+          <div class="jl-list" id="j-list"></div>
+        </div>
+        <div class="full-card" style="margin:0;min-height:350px">
+          <!-- placeholder -->
+          <div id="j-placeholder" class="empty" style="padding-top:4rem">Select an entry or create a new one</div>
+          <!-- viewer -->
+          <div id="j-viewer" style="display:none">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem">
+              <div>
+                <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px" id="jv-date"></div>
+                <h3 style="font-size:22px;letter-spacing:-.3px" id="jv-title"></h3>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn btn-g btn-sm" onclick="editEntry()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit
+                </button>
+                <button class="btn btn-d btn-sm" onclick="deleteEntry()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg> Delete
+                </button>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <p id="jv-body" style="font-size:14px;line-height:1.8;white-space:pre-wrap;margin-top:1rem"></p>
+          </div>
+          <!-- editor -->
+          <div id="j-editor" style="display:none;flex-direction:column;gap:12px">
+            <div class="fr fr2">
+              <div class="fg"><label>Title</label><input type="text" id="je-title" placeholder="Entry title…"></div>
+              <div class="fg"><label>Date</label><input type="date" id="je-date"></div>
+            </div>
+            <div class="fg"><label>Write your thoughts…</label><textarea id="je-body" style="min-height:220px;resize:vertical;line-height:1.7" placeholder="What happened today? How are you feeling?"></textarea></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-p" onclick="saveEntry()">Save entry</button>
+              <button class="btn btn-g" id="je-cancel" onclick="cancelEdit()">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BUDGET ── -->
+    <div class="page" id="pg-budget">
+      <div class="ph"><h2>Budget</h2><p>Set and track monthly spending limits</p></div>
+      <div class="alert-warn" id="bgt-alert">⚠ Some categories have exceeded their budget this month.</div>
+      <div class="full-card" id="bgt-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Expense Modal -->
+<div class="overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3 id="modal-ttl">Add expense</h3>
+      <button class="icon-btn" onclick="closeModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="fr fr2">
+      <div class="fg"><label>Amount (₹)</label><input type="number" id="m-amt" placeholder="0"></div>
+      <div class="fg"><label>Category</label><select id="m-cat"></select></div>
+    </div>
+    <div class="fr fr2">
+      <div class="fg"><label>Date</label><input type="date" id="m-date"></div>
+      <div class="fg"><label>Notes (optional)</label><input type="text" id="m-notes" placeholder="What was this for?"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-g" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="saveExpense()">Save expense</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
